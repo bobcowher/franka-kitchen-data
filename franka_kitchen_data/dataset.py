@@ -278,3 +278,10 @@ class Dataset():
                 action_mask,
                 # Task description text, not the id: the VLM reads the instruction.
                 list(self.task_description_memory[batch]))
+
+    def joint_bounds(self):
+        """Per-joint (min, max) over all loaded rows, for normalizing joint readings into prompt bins."""
+        if self.mem_ctr == 0:
+            raise ValueError("Cannot compute joint_bounds before load_data has loaded any rows.")
+        joints = self.joint_pos_memory[:self.mem_ctr]
+        return joints.min(axis=0), joints.max(axis=0)
