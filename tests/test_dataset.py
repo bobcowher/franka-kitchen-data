@@ -63,3 +63,13 @@ def test_jitter_copies_rows(shards):
     # A copy keeps its source's labels and gets its own episode boundary.
     assert np.array_equal(data.action_memory[9:18], data.action_memory[:9])
     assert list(data.episode_end_memory[9:18]) == [13] * 4 + [18] * 5
+
+
+def test_joint_bounds(shards):
+    data = Dataset(max_size=20, image_size=224, n_actions=9, n_joints=9)
+    with pytest.raises(ValueError, match="before load_data"):
+        data.joint_bounds()
+    data.load_data(str(shards))
+    lo, hi = data.joint_bounds()
+    assert np.array_equal(lo, np.zeros(9, dtype=np.float32))
+    assert np.array_equal(hi, np.full(9, 4.0, dtype=np.float32))
